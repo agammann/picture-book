@@ -23,6 +23,14 @@ async function project(){return JSON.parse(await readFile(await save(/^Save edit
 async function stored(){return page.evaluate(async()=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('keyval-store');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});try{return await new Promise((resolve,reject)=>{const r=db.transaction('keyval').objectStore('keyval').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}finally{db.close();}});}
 try{
  await page.goto(origin);await page.getByRole('button',{name:'New book',exact:true}).waitFor();check('First visit opens the authored Alice showcase',(await page.locator('.document-title').innerText()).includes('Alice'));
+ const sample=await project();
+ await page.getByRole('button',{name:'Edit a copy'}).click();
+ await page.locator('.document-title').filter({hasText:'Copy of'}).waitFor();
+ await dismiss();
+ const copy=await project();
+ check('Alice copy has an independent identity and the same illustrated story',
+   copy.id!==sample.id&&copy.pages.length===sample.pages.length&&
+   copy.pages.every((p,i)=>p.text===sample.pages[i].text&&p.image===sample.pages[i].image));
  const config=await(await fetch(origin+'/api/config')).json();check('Running service exposes the matching package version',config.version===pkg.version);
  const inputText='Mira keeps her blue paper boat on a dry stone. Nori the orange cat stays on the path. The ending is still uncertain.';
  const inputPDF=await PDFDocument.create();const inputPage=inputPDF.addPage();const font=await inputPDF.embedFont(StandardFonts.Helvetica);inputPage.drawText(inputText,{x:40,y:700,size:12,font,maxWidth:500});
