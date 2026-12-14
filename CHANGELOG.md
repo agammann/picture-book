@@ -1,6 +1,8 @@
 # Changelog
 
-Version 1.0.2 remains an unpublished release candidate.
+## 1.0.3
+
+- Let readers edit a separate copy of the illustrated Alice showcase while keeping the original in their library.
 
 ## 1.0.2
 
