@@ -18,3 +18,21 @@ body:has(.toast) .download-ready{top:80px;bottom:auto}
 .canvas-area{container-type:inline-size}
 @container(max-width:620px){.canvas-footer{height:130px;flex-direction:column;gap:12px}.canvas-tools{position:static}}
 @media(max-width:760px){.canvas-footer{height:auto;min-height:105px;flex-wrap:wrap;gap:12px;padding:12px}.canvas-tools{display:flex;position:static;gap:5px}}
+
+.document-bar:has(.showcase-copy){gap:12px}
+.showcase-copy{display:flex;align-items:center;gap:12px;flex:none}
+.showcase-copy button{white-space:nowrap}
+#copy-note{font:12px/1.4 system-ui,sans-serif;color:#505c68;max-width:198px}
+@media(min-width:1001px) and (max-width:1440px){
+  .document-bar:has(.showcase-copy) .document-title{font-size:25px}
+}
+@media(max-width:1000px){
+  .app .document-bar:has(.showcase-copy){flex-wrap:wrap;height:auto;gap:8px 12px;padding-block:12px}
+  .document-bar:has(.showcase-copy) .document-title{flex:1;min-width:0}
+  .showcase-copy{order:1;flex-basis:100%}
+  #copy-note{max-width:38em}
+}
+@media(min-width:761px) and (max-width:1000px){
+  .app:has(.showcase-copy){height:100dvh;display:flex;flex-direction:column}
+  .document-bar:has(.showcase-copy)+.workspace{flex:1;min-height:0}
+}

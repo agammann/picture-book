@@ -24,13 +24,29 @@ async function stored(){return page.evaluate(async()=>{const db=await new Promis
 try{
  await page.goto(origin);await page.getByRole('button',{name:'New book',exact:true}).waitFor();check('First visit opens the authored Alice showcase',(await page.locator('.document-title').innerText()).includes('Alice'));
  const sample=await project();
- await page.getByRole('button',{name:'Edit a copy'}).click();
+ const editCopy=page.getByRole('button',{name:'Edit a copy'});
+ const note=page.locator('#copy-note');
+ check('Edit a copy explains the unchanged original and browser-local library',
+   await note.isVisible()&&await editCopy.getAttribute('aria-describedby')==='copy-note'&&
+   /original stays unchanged.*My library.*this browser.*this device/.test(await note.innerText()));
+ await editCopy.click();
  await page.locator('.document-title').filter({hasText:'Copy of'}).waitFor();
  await dismiss();
  const copy=await project();
  check('Alice copy has an independent identity and the same illustrated story',
    copy.id!==sample.id&&copy.pages.length===sample.pages.length&&
    copy.pages.every((p,i)=>p.text===sample.pages[i].text&&p.image===sample.pages[i].image));
+ check('The showcase hint closes when editing the copy',await note.count()===0);
+ const editedTitle='A new beginning';
+ await page.getByRole('textbox',{name:'Page title',exact:true}).fill(editedTitle);
+ await page.getByText('Saved on this device',{exact:true}).waitFor();
+ await page.reload();
+ await page.locator('.document-title').filter({hasText:'Copy of'}).waitFor();
+ const library=await stored();
+ check('The edited copy reopens from this browser and the original stays unchanged',
+   await page.getByRole('textbox',{name:'Page title',exact:true}).inputValue()===editedTitle&&
+   library.find(b=>b.id===copy.id)?.pages[0].title===editedTitle&&
+   library.find(b=>b.id===sample.id)?.pages[0].title===sample.pages[0].title);
  const config=await(await fetch(origin+'/api/config')).json();check('Running service exposes the matching package version',config.version===pkg.version);
  const inputText='Mira keeps her blue paper boat on a dry stone. Nori the orange cat stays on the path. The ending is still uncertain.';
  const inputPDF=await PDFDocument.create();const inputPage=inputPDF.addPage();const font=await inputPDF.embedFont(StandardFonts.Helvetica);inputPage.drawText(inputText,{x:40,y:700,size:12,font,maxWidth:500});
