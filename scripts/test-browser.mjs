@@ -71,6 +71,33 @@ try{
    await page.getByRole('textbox',{name:'Page title',exact:true}).inputValue()===editedTitle&&
    library.find(b=>b.id===copy.id)?.pages[0].title===editedTitle&&
    library.find(b=>b.id===sample.id)?.pages[0].title===sample.pages[0].title);
+ // Use a second Alice copy so the deletion must preserve the first edited copy.
+ const openLibrary=async()=>{await page.getByRole('navigation',{name:'Workspace'}).getByRole('button',{name:'My library',exact:true}).click();await entries.first().waitFor();};
+ const openAlice=async()=>{await page.getByRole('button',{name:'Open Alice showcase',exact:true}).click();await page.locator('dialog').waitFor({state:'hidden'});};
+ await openLibrary();await openAlice();await editCopy.click();await dismiss();
+ await page.locator('.document-title').click();
+ await page.getByRole('textbox',{name:'Title',exact:true}).fill('Remove this copy');
+ await page.getByRole('button',{name:'Done',exact:true}).click();
+ await page.getByText('Saved on this device',{exact:true}).waitFor();
+ const deleted=(await stored()).find(b=>b.title==='Remove this copy');assert(deleted);
+ // Deliberately leave a fresh edit pending for the deletion path to cancel.
+ await titleField.fill('Do not bring this back');
+ await openLibrary();
+ const deletedEntry=page.locator('.library-grid article').filter({hasText:'Remove this copy'});
+ await deletedEntry.getByRole('button',{name:'Remove saved copy',exact:true}).click();
+ await deletedEntry.waitFor({state:'hidden'});
+ await openAlice();
+ await page.getByText('Saved on this device',{exact:true}).waitFor();
+ check('Opening Alice cannot re-save the removed active copy',!(await stored()).some(b=>b.id===deleted.id));
+ await page.reload();await page.getByText('Saved on this device',{exact:true}).waitFor();
+ const afterRemoval=await stored();
+ check('The deleted copy stays gone on reload while the original and edited sibling remain intact',
+   !(afterRemoval.some(b=>b.id===deleted.id))&&
+   afterRemoval.find(b=>b.id===copy.id)?.pages[0].title===editedTitle&&
+   afterRemoval.find(b=>b.id===sample.id)?.pages[0].title===sample.pages[0].title);
+ await openLibrary();
+ check('The removed copy is absent from the reopened library',await deletedEntry.count()===0&&await entries.count()===2);
+ await page.getByRole('button',{name:'Close dialog'}).click();
  const config=await(await fetch(origin+'/api/config')).json();check('Running service exposes the matching package version',config.version===pkg.version);
  const inputText='Mira keeps her blue paper boat on a dry stone. Nori the orange cat stays on the path. The ending is still uncertain.';
  const inputPDF=await PDFDocument.create();const inputPage=inputPDF.addPage();const font=await inputPDF.embedFont(StandardFonts.Helvetica);inputPage.drawText(inputText,{x:40,y:700,size:12,font,maxWidth:500});
