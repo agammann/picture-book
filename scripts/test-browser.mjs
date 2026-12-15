@@ -31,7 +31,15 @@ try{
    /original stays unchanged.*My library.*this browser.*this device/.test(await note.innerText()));
  await editCopy.click();
  await page.locator('.document-title').filter({hasText:'Copy of'}).waitFor();
- await dismiss();
+ const titleField=page.getByRole('textbox',{name:'Page title',exact:true});
+ await titleField.fill('Quick edit');
+ await page.locator('.toast').getByRole('button',{name:'My library'}).click();
+ const entries=page.locator('.library-book');
+ await entries.first().waitFor();
+ check('Copy shortcut shows both books',await entries.count()===2);
+ await entries.filter({hasText:'Copy of'}).click();
+ check('Reopening the active copy keeps recent edits',await titleField.inputValue()==='Quick edit');
+ await titleField.fill(sample.pages[0].title);
  const copy=await project();
  check('Alice copy has an independent identity and the same illustrated story',
    copy.id!==sample.id&&copy.pages.length===sample.pages.length&&

@@ -18,7 +18,11 @@ export default function App(){
   function updateBook(patch){mutate(b=>({...b,...patch}));}
   function undo(){const h=history.current;if(!h.past.length)return;h.future.push(book);setBook(h.past.pop());setRevision(v=>v+1);}
   function redo(){const h=history.current;if(!h.future.length)return;h.past.push(book);setBook(h.future.pop());setRevision(v=>v+1);}
-  async function openBook(value){if(busy)return;try{await saveBook(bookRef.current);}catch{notify('Your open book could not be saved. Export a project before opening another book.','error');return false;}history.current={past:[],future:[]};setBook(value);setIndex(0);setTab('Story');setModal('');storageStatus().catch(()=>{});}
+  async function openBook(value){
+    if(busy)return;
+    // The library snapshot can lag behind edits waiting for autosave.
+    if(value.id===bookRef.current.id){setModal('');return;}
+    try{await saveBook(bookRef.current);}catch{notify('Your open book could not be saved. Export a project before opening another book.','error');return false;}history.current={past:[],future:[]};setBook(value);setIndex(0);setTab('Story');setModal('');storageStatus().catch(()=>{});}
   async function editCopy(){
     await work('Making a copy…',async()=>{
       const original=bookRef.current;
@@ -29,7 +33,7 @@ export default function App(){
       setBook(copy);
       setReading(false);
       setTab('Story');
-      notify('You’re editing a separate copy. Find both books in My library.');
+      notify('You’re editing a separate copy. Find both books in','copy');
     });
   }
   async function library(){try{let invalid=0;setBooks(await listBooks({onInvalid:()=>invalid++}));setModal('library');if(invalid)notify(`${invalid} saved ${invalid===1?'copy could':'copies could'} not be opened. Stored data is untouched; import an exported project to recover it.`,'error');}catch{notify('Your library could not be read. Your open book is unchanged; export it to keep your work.','error');}}
@@ -69,6 +73,8 @@ export default function App(){
     {modal==='export'&&<Modal title="Keep your book" onClose={()=>setModal('')}><p className="intro">{book.title} · {book.pages.length*2} pages</p><div className="export-options"><button onClick={()=>{setModal('');work('Preparing PDF…',signal=>exportPDF(book,setBusy,signal));}}><Download/><span><strong>Download PDF</strong><small>Complete book, ready to read or print</small></span></button><button onClick={()=>{setModal('');work('Packing your project…',()=>exportProject(book));}}><FileJson/><span><strong>Save editable project</strong><small>Includes the story, characters, and every illustration</small></span></button><button onClick={()=>{setModal('');work('Saving illustration…',()=>exportPage(book,index));}}><Image/><span><strong>Save this illustration</strong><small>PNG image of the current art page</small></span></button></div><p className="note">Your original source is included in editable projects. Share only what you intend to share.</p></Modal>}
     {modal==='deleteSpread'&&<Modal title="Remove this spread?" onClose={()=>setModal('')}><p>Remove “{page.title}” and its illustration from this book. You can undo this change.</p><div className="modal-actions"><button className="secondary" onClick={()=>setModal('')}>Keep it</button><button className="primary" onClick={deleteSpread}>Remove spread</button></div></Modal>}
     {busy&&<div className="busy-banner" role="status"><Loader2 size={19} className="spin"/><span>{busy}</span><button onClick={()=>{abortRef.current?.abort();setSettings(value=>({...value,apiKey:''}));}}>Stop</button></div>}
-    {toast&&<div className={'toast '+toast.type} role={toast.type==='error'?'alert':'status'}><span>{toast.message}</span><button className="icon-button" aria-label="Dismiss message" onClick={()=>setToast(null)}><X size={18}/></button></div>}
+    {toast&&<div className={'toast '+toast.type} role={toast.type==='error'?'alert':'status'}><span>{toast.message}
+      {toast.type==='copy'&&<> <button className="text-button" disabled={!!busy} onClick={()=>{setToast(null);library();}}><u>My library</u></button>.</>}
+    </span><button className="icon-button" aria-label="Dismiss message" onClick={()=>setToast(null)}><X size={18}/></button></div>}
   </div>;
 }
