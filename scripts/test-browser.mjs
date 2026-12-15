@@ -31,6 +31,22 @@ try{
    /original stays unchanged.*My library.*this browser.*this device/.test(await note.innerText()));
  await editCopy.click();
  await page.locator('.document-title').filter({hasText:'Copy of'}).waitFor();
+ const copyNotice=page.locator('.toast').filter({hasText:'separate copy'});
+ await copyNotice.waitFor();
+ for(const width of [1500,1440,1280]){
+   await page.setViewportSize({width,height:1000});
+   const moveLater=page.getByRole('button',{name:'Move spread later',exact:true});
+   const firstSpread=page.getByRole('button',{name:`Spread 1: ${sample.pages[0].title}`,exact:true});
+   check(`Copy confirmation is visible at ${width}`,await copyNotice.isVisible()&&await firstSpread.isVisible());
+   await moveLater.click({timeout:1800});
+   check(`Pointer can move a spread while copy confirmation stays open at ${width}`,
+     await copyNotice.isVisible()&&await page.getByRole('button',{name:`Spread 2: ${sample.pages[0].title}`,exact:true}).isVisible());
+   await page.getByRole('button',{name:'Undo',exact:true}).click();
+   assert(await firstSpread.isVisible());
+   await firstSpread.click();
+ }
+ await page.setViewportSize({width:1440,height:1000});
+
  const titleField=page.getByRole('textbox',{name:'Page title',exact:true});
  await titleField.fill('Quick edit');
  await page.locator('.toast').getByRole('button',{name:'My library'}).click();
