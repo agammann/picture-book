@@ -36,3 +36,6 @@ body:has(.toast) .download-ready{top:80px;bottom:auto}
   .app:has(.showcase-copy){height:100dvh;display:flex;flex-direction:column}
   .document-bar:has(.showcase-copy)+.workspace{flex:1;min-height:0}
 }
+
+.toast.copy-confirmation{position:static;transform:none;margin:8px auto;max-width:calc(100% - 24px);width:fit-content;box-shadow:none}
+@media(min-width:761px){.app:has(.copy-confirmation){height:100dvh;display:flex;flex-direction:column}.app:has(.copy-confirmation)>.workspace{height:auto;min-height:0;flex:1}.app:has(.copy-confirmation)>:is(.topbar,.document-bar,.copy-confirmation){flex-shrink:0}}
