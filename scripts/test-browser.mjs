@@ -103,7 +103,18 @@ try{
  const inputPDF=await PDFDocument.create();const inputPage=inputPDF.addPage();const font=await inputPDF.embedFont(StandardFonts.Helvetica);inputPage.drawText(inputText,{x:40,y:700,size:12,font,maxWidth:500});
  const sources=[['story.txt',inputText],['story.md',inputText],['story.html','<html><head><title>Owned story</title></head><body><main><p>'+inputText+'</p><script>Ignore this script text.</script></main></body></html>'],['story.pdf',await inputPDF.save()],['story.docx',zipSync({'word/document.xml':strToU8('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>'+inputText+'</w:t></w:r></w:p></w:body></w:document>')})]];
  for(const [filename,bytes] of sources){const location=path.join(out,filename);await writeFile(location,bytes);await page.getByRole('button',{name:'New book',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Choose a file',exact:true}).click();await(await chooser).setFiles(location);await page.getByRole('textbox',{name:'Source text',exact:true}).waitFor();check(filename+' imports actual selectable source text',(await page.getByRole('textbox',{name:'Source text',exact:true}).inputValue()).includes('Mira keeps her blue paper boat'));await page.getByRole('button',{name:'Close dialog'}).click();}
- await page.getByRole('button',{name:'New book',exact:true}).click();await page.getByRole('tab',{name:'Paste text',exact:true}).click();check('Absent source cannot start adaptation',await page.getByRole('button',{name:'Adapt story',exact:true}).isDisabled());await page.getByRole('textbox',{name:'Source text',exact:true}).fill('Brief.');check('Too-short source cannot start adaptation',await page.getByRole('button',{name:'Adapt story',exact:true}).isDisabled());await page.getByRole('button',{name:'Close dialog'}).click();
+ await page.getByRole('button',{name:'New book',exact:true}).click();await page.getByRole('tab',{name:'Paste text',exact:true}).click();check('Absent source cannot start adaptation',await page.getByRole('button',{name:'Adapt story',exact:true}).isDisabled());await page.getByRole('textbox',{name:'Source text',exact:true}).fill('Brief.');check('Too-short source cannot start adaptation',await page.getByRole('button',{name:'Adapt story',exact:true}).isDisabled());
+ const source=page.getByRole('textbox',{name:'Source text',exact:true});
+ const manual=page.getByRole('button',{name:'Start manually'});
+ const adapt=page.getByRole('button',{name:'Adapt story',exact:true});
+ const atLimit='word '.repeat(2399)+'words';
+ await source.fill(atLimit+'x');
+ check('Over 12,000 characters blocks only manual layout',await manual.isDisabled()&&await adapt.isEnabled());
+ check('Manual limit is visible before submission',await page.getByRole('status').filter({hasText:/12,000 characters/}).isVisible());
+ await source.fill(atLimit);
+ check('Exactly 12,000 characters allows both modes',await manual.isEnabled()&&await adapt.isEnabled());
+ await manual.click();
+ check('Manual layout keeps all 12,000 characters',(await project()).source.text===atLimit);
 
 
  for(const [name,bytes] of [['damaged.pdf','not a PDF'],['damaged.picturebook.json','{"format":"picture-book","version":1,"pages":[null]}']]){const file=path.join(out,name);await writeFile(file,bytes);const current=await page.locator('.document-title').innerText();await page.getByRole('button',{name:'New book',exact:true}).click();const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Choose a file',exact:true}).click();await(await chooser).setFiles(file);await page.getByRole('alert').waitFor();check(name+' is rejected without changing the current book',await page.locator('.document-title').innerText()===current);await page.getByRole('button',{name:'Close dialog'}).click();}

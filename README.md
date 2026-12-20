@@ -9,7 +9,7 @@ Reading, editing, manual imports, owned artwork and exports need no account, key
 ## Make your first book
 
 1. Choose **New book → Paste text**, enter a short story you own and its title, and choose **8 pages · 4 spreads**.
-2. Choose **Start manually** to arrange your original words without running a model. A manual source must be under 12,000 characters. Longer sources can use the optional adaptation modes.
+2. Choose **Start manually** to arrange your original words without running a model. A manual source can contain up to 12,000 characters. Longer sources can use the optional adaptation modes.
 3. Edit the **Story**, page title and scene. Use the arrows beside the canvas zoom to move a whole spread earlier or later; its caption and artwork move together. Add or remove spreads and use Undo/Redo.
 4. In **Art**, choose **Upload your own art** for each spread. PNG, JPG and WebP files up to 15 MB are supported. Portrait art near a 5:7 aspect ratio avoids the center crop used to fill a page. Inspect the visible crop and add a useful image description for readers using assistive technology.
 5. Choose **Read** and inspect every caption and picture. Choose **Export → Save editable project** for a portable backup, **Download PDF** for all pages, or **Save this illustration** for the current art page.
