@@ -26,4 +26,4 @@ https://github.com/microsoft/onnxruntime-inference-examples/tree/main/js/sd-turb
 
 
 Image weights have a separate noncommercial license:
-https://huggingface.co/schmuell/sd-turbo-ort-web/blob/main/LICENSE
+https://huggingface.co/schmuell/sd-turbo-ort-web/raw/ace89b7d2cd849f9a73914cdbb8a3ea60c853dd1/LICENSE

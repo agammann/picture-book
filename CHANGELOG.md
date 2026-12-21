@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- Keep export and settings confirmations clear of editor controls.
+- Link Settings and bundled notices to the pinned SD-Turbo noncommercial license.
+
 ## 1.0.4
 
 - Split long manual passages across spreads and flag text that cannot fit before saving.

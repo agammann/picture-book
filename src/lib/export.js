@@ -10,7 +10,7 @@ export async function download(blob,name){
   const url=URL.createObjectURL(blob),panel=document.createElement('aside'),link=document.createElement('a'),close=document.createElement('button');
   panel.id='picture-book-download';panel.className='download-ready';panel.setAttribute('aria-label','Download ready');
   link.href=url;link.download=name;link.textContent=savedPath?'Saved to '+savedPath:'Save '+name;close.textContent='×';close.setAttribute('aria-label','Close download');
-  close.onclick=()=>{panel.remove();URL.revokeObjectURL(url);};panel.append(link,close);document.body.appendChild(panel);
+  close.onclick=()=>{panel.remove();URL.revokeObjectURL(url);};panel.append(link,close);document.getElementById('downloads').appendChild(panel);
   if(!savedPath)link.click();
 }
 export const filename=title=>(title||'Picture Book').replace(/[<>:"/\\|?*\x00-\x1f]/g,'').slice(0,80).trim()||'Picture Book';

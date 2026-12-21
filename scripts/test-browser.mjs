@@ -57,6 +57,29 @@ try{
  check('Reopening the active copy keeps recent edits',await titleField.inputValue()==='Quick edit');
  await titleField.fill(sample.pages[0].title);
  const copy=await project();
+ const download=page.getByRole('complementary',{name:'Download ready'});
+ await page.getByRole('button',{name:'Settings',exact:true}).click();
+ await page.getByRole('button',{name:'Done',exact:true}).click();
+ const saved=page.getByText('Settings saved for this session.',{exact:true});
+ await saved.waitFor();
+ const art=page.getByRole('tab',{name:'Art',exact:true});
+ const next=page.getByRole('button',{name:'Next spread'});
+ for(const control of [art,next]){
+   const box=await control.boundingBox();
+   for(const notice of [download,page.locator('.toast')]){
+     const n=await notice.boundingBox();
+     assert(n.x+n.width<=box.x||box.x+box.width<=n.x||n.y+n.height<=box.y||box.y+box.height<=n.y,'Confirmation overlaps an editor control');
+   }
+ }
+ await art.click({timeout:1800});
+ check('Art opens with both confirmations visible',await art.getAttribute('aria-selected')==='true'&&await saved.isVisible()&&await download.isVisible());
+ await next.click({timeout:1800});
+ check('Next spread works with both confirmations visible',await page.locator('.page-navigation span').innerText()==='3 – 4 of 24'&&await saved.isVisible()&&await download.isVisible());
+ await dismiss();
+ await page.getByRole('button',{name:'Close download'}).click();
+ check('Both confirmations dismiss',!await saved.isVisible()&&!await download.isVisible());
+ await page.getByRole('button',{name:'Previous spread'}).click();
+ await page.getByRole('tab',{name:'Story',exact:true}).click();
  check('Alice copy has an independent identity and the same illustrated story',
    copy.id!==sample.id&&copy.pages.length===sample.pages.length&&
    copy.pages.every((p,i)=>p.text===sample.pages[i].text&&p.image===sample.pages[i].image));
