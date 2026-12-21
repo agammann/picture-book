@@ -18,6 +18,6 @@ The Windows package retains Electron's `LICENSE`, `LICENSES.chromium.html` and a
 
 Device runtime code is downloaded when requested: WebLLM 0.2.85 (Apache-2.0), ONNX Runtime Web 1.30.0 (MIT) and Transformers.js 3.8.1 (Apache-2.0). The image pipeline follows the MIT-licensed Microsoft ONNX Runtime Web SD-Turbo example. These downloaded libraries and weights are not bundled in the release ZIPs.
 
-Qwen 3 weights have Apache-2.0 terms. Llama 3.2 uses the Llama community license. The selected converted [SD-Turbo weights](https://huggingface.co/schmuell/sd-turbo-ort-web/blob/ace89b7d2cd849f9a73914cdbb8a3ea60c853dd1/LICENSE) retain a noncommercial license. Check the selected model's upstream license before using its outputs or redistributing weights. The application license does not replace these terms.
+Qwen 3 weights have Apache-2.0 terms. Llama 3.2 uses the Llama community license. The selected converted [SD-Turbo weights](https://huggingface.co/schmuell/sd-turbo-ort-web/raw/ace89b7d2cd849f9a73914cdbb8a3ea60c853dd1/LICENSE) retain a noncommercial license. Check the selected model's upstream license before using its outputs or redistributing weights. The application license does not replace these terms.
 
 The reviewed public-domain-story adaptations and their artwork remain in `examples/` and `public/showcase/`. Their original uploaded source documents are not distributed. The fictional test story and schematic test images are included under this repository's MIT license.

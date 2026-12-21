@@ -1,5 +1,5 @@
 // Pipeline follows the MIT-licensed ONNX Runtime Web SD-Turbo example:
-// https://github.com/microsoft/onnxruntime-inference-examples/tree/main/js/sd-turbo
+// https://github.com/intel/onnxruntime-inference-examples/tree/1dd2081973cd3eaede500e43b90110a273070850/js/sd-turbo
 const BASE='https://huggingface.co/schmuell/sd-turbo-ort-web/resolve/ace89b7d2cd849f9a73914cdbb8a3ea60c853dd1';
 let ort, tokenizer, sessions;
 const status=text=>self.postMessage({type:'status',text});

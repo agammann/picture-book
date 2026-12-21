@@ -7,7 +7,7 @@ import {startServer,pinnedLookup} from '../server/index.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {sceneCharacters,sceneReference} from '../shared/illustration.mjs';
+import {sceneCharacters,sceneReference,illustrationMetadata} from '../shared/illustration.mjs';
 test('illustration references cannot bring absent characters into a scene',()=>{
  const book={characters:[{name:'Time Traveller'},{name:'Weena'},{name:'Morlocks (group)'}],pages:[],referenceImage:'old-sheet'};
  const page={id:'ending',scene:'The Time Traveller stands alone in the forest.'};
@@ -18,6 +18,21 @@ test('illustration references cannot bring absent characters into a scene',()=>{
  assert.equal(sceneReference(book,page,cast),'traveller-only');
  assert.deepEqual(sceneCharacters({characters:[{name:'Mouse'},{name:'Dormouse'}]},{scene:'The Dormouse sleeps.'}),[{name:'Dormouse'}]);
  assert.deepEqual(sceneCharacters(book,{scene:'Morlocks wait below.'}),[{name:'Morlocks (group)'}]);
+});
+test('automatic descriptions fit saved books without shortening scene directions', () => {
+  const book = newBook('Example');
+  book.characters = [{name: 'Mira'}];
+  for (const length of [1000, 1001, 3000]) {
+    const scene = 'Mira '.padEnd(length, 'a');
+    const page = {id: 'one', scene};
+    book.pages = [{...page, ...illustrationMetadata(book, page)}];
+    const [saved] = validateBook(book, {preserveIdentity: true}).pages;
+    assert.equal(saved.scene, scene);
+    assert.equal(saved.alt, scene.slice(0, 1000));
+    assert.deepEqual(saved.imageCast, ['Mira']);
+  }
+  const prefix = 'a'.repeat(999);
+  assert.equal(illustrationMetadata(book, {scene: prefix + '🌙'}).alt, prefix);
 });
 test('portable projects preserve story data and replace unsafe image sources',()=>{
  const original={...newBook('Example'),pages:[{title:'One',text:'A real story.',image:'https://tracker.example/image.png'}]};

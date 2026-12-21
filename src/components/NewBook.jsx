@@ -12,7 +12,37 @@ export default function NewBook({onClose,onCreate,onAdapt,onImport,notify,initia
   async function read(file){if(!file)return;setError('');setLoading('Reading your document…');try{const data=await importFile(file,setLoading);if(data.book){await onImport(data.book);return;}setText(data.text);setName(data.name);}catch(e){setError(e.message);}finally{setLoading('');}}
   async function getWebsite(){setError('');setLoading('Reading the web page…');try{const data=await importWebsite(url);setText(data.text);setName(data.name);}catch(e){setError(e.message);}finally{setLoading('');}}
   const overManualLimit=text.length>MAX_MANUAL_CHARS;
-  function manual(){if(overManualLimit)return;const book=newBook(name||'My picture book');Object.assign(book,{style:options.style,audience:options.audience,language:options.language,source:{name:name||'Pasted story',text}});const paragraphs=manualSections(text,Number(options.spreads));book.pages=Array.from({length:Number(options.spreads)},(_,i)=>({id:uid(),title:i===0?book.title:`Chapter ${i+1}`,text:paragraphs[i]||'',scene:'',sourceNote:'Original text, arranged manually.',image:'',alt:''}));onCreate(book);}
+  function manual() {
+    if (overManualLimit) return;
+    const book = newBook(name || 'My picture book');
+    if (book.title.length > 200) {
+      setError('Shorten the book title to 200 characters or fewer.');
+      return;
+    }
+
+    let paragraphs;
+    try {
+      paragraphs = manualSections(text, Number(options.spreads));
+    } catch (error) {
+      setError(error.message);
+      return;
+    }
+
+    book.style = options.style;
+    book.audience = options.audience;
+    book.language = options.language;
+    book.source = { name: name || 'Pasted story', text };
+    book.pages = paragraphs.map((paragraph, i) => ({
+      id: uid(),
+      title: i === 0 && book.title.length <= 160 ? book.title : `Chapter ${i + 1}`,
+      text: paragraph,
+      scene: '',
+      sourceNote: 'Original text, arranged manually.',
+      image: '',
+      alt: ''
+    }));
+    onCreate(book);
+  }
   return <Modal title="A story worth picturing" wide onClose={onClose}><p className="intro">Turn a long or difficult book into a fun, easy-to-read picture book.</p><div className="tabs source-tabs" role="tablist" aria-label="Source type">{[['file',Upload,'Upload a book'],['text',FileText,'Paste text'],['url',Link,'Website']].map(([id,Icon,label])=><button key={id} role="tab" aria-selected={tab===id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={17}/>{label}</button>)}</div>
     {tab==='file'&&<div className="dropzone" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();read(e.dataTransfer.files[0]);}}><BookOpen size={35}/><strong>Drop your story here</strong><span>PDF, DOCX, TXT, Markdown, source files up to 25 MB · saved projects up to 64 MB</span><button className="secondary" onClick={()=>fileRef.current.click()} disabled={!!loading}>Choose a file</button><input ref={fileRef} type="file" hidden accept=".pdf,.docx,.txt,.md,.html,.htm,.json" onChange={e=>read(e.target.files[0])}/></div>}
     {tab==='url'&&<div className="url-entry"><Field label="Public web page"><input type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://example.com/my-story"/></Field><button className="secondary" disabled={!url||!!loading} onClick={getWebsite}>Import page</button><small>Public text pages only. Pages behind logins or paywalls cannot be imported.</small></div>}

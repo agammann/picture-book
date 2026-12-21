@@ -9,6 +9,13 @@ export function sceneCharacters(book, page) {
     return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}([^\\p{L}\\p{N}]|$)`, 'u').test(scene);
   });
 }
+
+export function illustrationMetadata(book, page) {
+  // Avoid leaving half a surrogate pair at the saved description limit.
+  const alt = page.scene.slice(0, 1000).replace(/[\uD800-\uDBFF]$/, '');
+  return { imageCast: sceneCharacters(book, page).map(c => c.name), alt };
+}
+
 export function sceneReference(book, page, cast) {
   const names = cast.map(c => c.name).sort();
   if (!names.length) return '';

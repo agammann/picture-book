@@ -28,3 +28,12 @@ test('manual layout honors its spread count without losing the ending', () => {
   assert.deepEqual(manualSections('', 4), ['', '', '', '']);
   assert.deepEqual(manualSections('A lantern.', 4), ['A', 'lantern.', '', '']);
 });
+
+test('manual layout respects the saved spread limit without dropping text', () => {
+  const source = 'One. Two. Three. ' + 'word '.repeat(610) + 'end.';
+  const sections = manualSections(source, 4);
+  assert.equal(sections.length, 4);
+  assert.ok(sections.every(s => s.length <= 3000));
+  assert.equal(sections.join(' ').trim(), source);
+  assert.throws(() => manualSections('x'.repeat(3001), 4), /3,000/);
+});
