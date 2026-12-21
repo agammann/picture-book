@@ -1,6 +1,6 @@
 import {loadShowcase} from './data/showcase';
 import {illustrationMetadata} from '../shared/illustration.mjs';
-import React,{useEffect,useRef,useState,useCallback} from 'react';
+import React,{useEffect,useLayoutEffect,useRef,useState,useCallback} from 'react';
 import {BookOpen,PlusSquare,Settings as SettingsIcon,Upload,ChevronLeft,ChevronRight,ZoomIn,ArrowUp,ArrowDown,Undo2,Redo2,Plus,Trash2,X,Volume2,Square,Download,FileJson,Image,Check,Loader2} from 'lucide-react';
 import {blankBook,uid,validateBook} from '../shared/book.mjs';import {saveBook,readBook,listBooks,removeBook,storageStatus} from './lib/storage';import {defaults,adaptStory,illustrate} from './lib/generation';import {fileToImage} from './lib/imports';import {exportProject,exportPDF,exportPage} from './lib/export';import {Modal,Field} from './components/Modal';import NewBook from './components/NewBook';import Settings from './components/Settings';import BookCanvas from './components/BookCanvas';import Inspector from './components/Inspector';
 export default function App(){
@@ -9,7 +9,23 @@ export default function App(){
   const notify=useCallback((message,type='info')=>{setToast({message,type});clearTimeout(toastTimer.current);if(type!=='error')toastTimer.current=setTimeout(()=>setToast(null),9000);},[]);
   useEffect(()=>{const clearKey=()=>{abortRef.current?.abort();setSettings(value=>({...value,apiKey:''}));};window.addEventListener('pagehide',clearKey);return()=>window.removeEventListener('pagehide',clearKey);},[]);
   useEffect(()=>{let alive=true;(async()=>{try{const id=sessionStorage.getItem('picturebook:last')||localStorage.getItem('picturebook:last');if(id){const saved=await readBook(id);if(saved?.pages?.length&&alive){setBook(saved);return;}}if(alive)setBook(await loadShowcase());}catch(error){notify(error.message||'Browser storage is unavailable. Export a project to keep your work.','error');}finally{if(alive)setReady(true);}})();fetch('/api/config').then(r=>r.json()).then(setConfig).catch(()=>{});return()=>{alive=false;window.speechSynthesis?.cancel();};},[]);
-  useEffect(()=>{if(!ready)return;try{sessionStorage.setItem('picturebook:last',book.id);}catch{}setSaveState('Saving');const timer=autosaveTimer.current=setTimeout(()=>saveBook(book).then(()=>{if(bookRef.current.id===book.id)setSaveState('Saved on this device');}).catch(()=>{if(bookRef.current.id!==book.id)return;setSaveState('Not saved');notify('Your browser could not save this book. Export a project now to keep it.','error');}),550);return()=>clearTimeout(timer);},[book,ready]);
+  useLayoutEffect(()=>{
+    if(!ready)return;
+    try{sessionStorage.setItem('picturebook:last',book.id);}catch{}
+    setSaveState('Saving');
+    let active=true;
+    const timer=autosaveTimer.current=setTimeout(async()=>{
+      try{
+        await saveBook(book);
+        if(active)setSaveState('Saved on this device');
+      }catch{
+        if(!active)return;
+        setSaveState('Not saved');
+        notify('Your browser could not save this book. Export a project now to keep it.','error');
+      }
+    },550);
+    return()=>{active=false;clearTimeout(timer);};
+  },[book,ready,notify]);
   useEffect(()=>{window.speechSynthesis?.cancel();setSpeaking(false);},[index,reading]);
   useEffect(()=>{const onKey=e=>{if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;if(modal)return;if(e.key==='ArrowRight')setIndex(i=>Math.min(i+1,book.pages.length-1));if(e.key==='ArrowLeft')setIndex(i=>Math.max(0,i-1));if(e.key==='Escape')setReading(false);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[book.pages.length,modal]);
   useEffect(()=>{if(index>=book.pages.length)setIndex(Math.max(0,book.pages.length-1));},[book.pages.length,index]);

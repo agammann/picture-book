@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.6
+
+- Prevent older autosave completions from marking pending edits as saved.
+- Update stale version numbers in the third-party notices.
+
 ## 1.0.5
 
 - Keep export and settings confirmations clear of editor controls.

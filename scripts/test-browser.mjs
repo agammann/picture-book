@@ -85,7 +85,37 @@ try{
    copy.pages.every((p,i)=>p.text===sample.pages[i].text&&p.image===sample.pages[i].image));
  check('The showcase hint closes when editing the copy',await note.count()===0);
  const editedTitle='A new beginning';
- await page.getByRole('textbox',{name:'Page title',exact:true}).fill(editedTitle);
+ await page.getByText('Saved on this device',{exact:true}).waitFor();
+ // Keep real writes uncommitted until the next edit supersedes them.
+ await page.evaluate(()=>{
+   const put=IDBObjectStore.prototype.put;
+   window.qaSaves=[];
+   IDBObjectStore.prototype.put=function(value,key){
+     const request=put.call(this,value,key);
+     const gate={};
+     window.qaSaves.push(gate);
+     request.onsuccess=()=>{
+       gate.pending=true;
+       const hold=()=>{
+         if(gate.release==='abort')this.transaction.abort();
+         else if(!gate.release)this.getKey(key).onsuccess=hold;
+       };
+       hold();
+     };
+     return request;
+   };
+ });
+ await titleField.fill('First draft');
+ await page.waitForFunction(()=>window.qaSaves[0]?.pending);
+ for(const [i,result] of ['commit','abort'].entries()){
+   await titleField.fill(i===0?'Second draft':editedTitle);
+   await page.evaluate(([i,result])=>{window.qaSaves[i].release=result;},[i,result]);
+   // The next write can run only after the previous transaction has settled.
+   await page.waitForFunction(i=>window.qaSaves[i+1]?.pending,i);
+   check(`Stale ${result} leaves the newer edit pending without a warning`,
+     await page.locator('.saved').innerText()==='Saving'&&!await page.getByRole('alert').count());
+ }
+ await page.evaluate(()=>{window.qaSaves[2].release='commit';});
  await page.getByText('Saved on this device',{exact:true}).waitFor();
  await page.reload();
  await page.locator('.document-title').filter({hasText:'Copy of'}).waitFor();
