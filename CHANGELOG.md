@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.4
+
+- Split long manual passages across spreads and flag text that cannot fit before saving.
+- Keep image descriptions within the 1,000-character limit without shortening scene directions.
+- Preserve recent edits when reopening the active book and keep deleted copies out of autosave.
+- Correct installation and packaging instructions and restore example and model license links.
+
 ## 1.0.3
 
 - Let readers edit a separate copy of the illustrated Alice showcase while keeping the original in their library.
