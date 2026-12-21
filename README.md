@@ -2,9 +2,11 @@
 
 Picture Book is a browser editor and optional portable Windows app for making illustrated books you can revise, read, export and build on. The application is free software under the MIT license.
 
+[**Read the 24-page illustrated Alice’s Adventures in Wonderland**](examples/alice-in-wonderland/book.pdf). Open Picture Book in a fresh browser to edit the same story as 12 spreads, each with a picture and a facing page of text.
+
 **[Open Picture Book](https://picture-book-studio.alx21.chatgpt.site)** · **[Windows x64 and source release v1.0.3](https://github.com/agammann/picture-book/releases/tag/v1.0.3)**
 
-Reading, editing, manual imports, owned artwork and exports need no account, key or model download. Start with the Alice showcase, or choose **New book** and import your story. Create 4, 6, 8, 12, 16 or 24 spreads; each spread has an illustration page and a facing story page.
+Reading, editing, manual imports, owned artwork and exports need no account, key or model download. Choose **New book** to import your story and create 4, 6, 8, 12, 16 or 24 spreads.
 
 ## Make your first book
 
