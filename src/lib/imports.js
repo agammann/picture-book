@@ -11,9 +11,18 @@ export async function importFile(file,onProgress=()=>{}){
     onProgress('Reading PDF pages…');const pdfjs=await import('pdfjs-dist');const worker=await import('pdfjs-dist/build/pdf.worker.min.mjs?url');pdfjs.GlobalWorkerOptions.workerSrc=worker.default;
     const loading=pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useSystemFonts:true});
     try{const pdf=await loading.promise;if(pdf.numPages>1500)throw new Error('Please split PDFs longer than 1,500 pages.');for(let n=1;n<=pdf.numPages;n++){onProgress(`Reading PDF page ${n} of ${pdf.numPages}…`);const page=await pdf.getPage(n);const content=await page.getTextContent();text+=content.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')+'\n\n';if(text.length>MAX_SOURCE_CHARS)throw new Error('This book is too long. Import a chapter or split it into volumes.');}}finally{await loading.destroy();}
-    if(text.trim().length<40)throw new Error('This PDF appears to contain scanned images. Run OCR first, or paste the text.');
+    if(!text.trim())throw new Error('This PDF appears to contain scanned images. Run OCR first, or paste the text.');
   }else if(ext==='docx'){
-    const bytes=new Uint8Array(await file.arrayBuffer());let tooLarge=false;const archive=unzipSync(bytes,{filter:entry=>{if(entry.name!=='word/document.xml')return false;if(entry.originalSize>20000000){tooLarge=true;return false;}return true;}});if(tooLarge)throw new Error('The document is too large.');if(!archive['word/document.xml'])throw new Error('This is not a readable DOCX document.');const doc=new DOMParser().parseFromString(strFromU8(archive['word/document.xml']),'application/xml');if(doc.querySelector('parsererror'))throw new Error('The DOCX document is damaged.');text=[...doc.getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).join('\n\n');
+    const bytes=new Uint8Array(await file.arrayBuffer());let tooLarge=false;const archive=unzipSync(bytes,{filter:entry=>{if(entry.name!=='word/document.xml')return false;if(entry.originalSize>20000000){tooLarge=true;return false;}return true;}});if(tooLarge)throw new Error('The document is too large.');if(!archive['word/document.xml'])throw new Error('This is not a readable DOCX document.');const doc=new DOMParser().parseFromString(strFromU8(archive['word/document.xml']),'application/xml');if(doc.querySelector('parsererror'))throw new Error('The DOCX document is damaged.');
+    text=[...doc.getElementsByTagName('w:p')].map(p=>{
+      const runs=[...p.getElementsByTagName('w:r')];
+      return runs.flatMap(run=>[...run.children]).map(node=>{
+        if(node.tagName==='w:t')return node.textContent;
+        if(node.tagName==='w:tab')return '\t';
+        if(node.tagName==='w:br'||node.tagName==='w:cr')return '\n';
+        return '';
+      }).join('');
+    }).join('\n\n');
   }else if(['txt','md'].includes(ext)){text=await file.text();}
   else if(['html','htm'].includes(ext)){return textFromHTML(await file.text());}
   else throw new Error('Choose a PDF, DOCX, TXT, Markdown, HTML, or Picture Book project.');

@@ -152,6 +152,20 @@ try{
  check('The removed copy is absent from the reopened library',await deletedEntry.count()===0&&await entries.count()===2);
  await page.getByRole('button',{name:'Close dialog'}).click();
  const config=await(await fetch(origin+'/api/config')).json();check('Running service exposes the matching package version',config.version===pkg.version);
+ const shortPDF=await PDFDocument.create();
+ shortPDF.addPage().drawText('A bird flew home.');
+ const runs='<w:t>Blue</w:t><w:br/><w:t>bird</w:t><w:tab/><w:t>flies</w:t><w:cr/><w:t>ho</w:t></w:r><w:r><w:t>me</w:t>';
+ const xml='<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r>'+runs+'</w:r></w:p></w:body></w:document>';
+ for(const [name,bytes,expected] of [
+   ['short.pdf',await shortPDF.save(),'A bird flew home.'],
+   ['breaks.docx',zipSync({'word/document.xml':strToU8(xml)}),'Blue\nbird\tflies\nhome']
+ ]){
+   await page.getByRole('button',{name:'New book',exact:true}).click();
+   await page.locator('dialog input[type=file]').setInputFiles({name,mimeType:'application/octet-stream',buffer:Buffer.from(bytes)});
+   const result=page.locator('dialog .source-text,dialog .import-error').first();
+   check(name+' preserves selectable text and separators',await result.evaluate(el=>el.value)===expected);
+   await page.getByRole('button',{name:'Close dialog'}).click();
+ }
  const inputText='Mira keeps her blue paper boat on a dry stone. Nori the orange cat stays on the path. The ending is still uncertain.';
  const inputPDF=await PDFDocument.create();const inputPage=inputPDF.addPage();const font=await inputPDF.embedFont(StandardFonts.Helvetica);inputPage.drawText(inputText,{x:40,y:700,size:12,font,maxWidth:500});
  const sources=[['story.txt',inputText],['story.md',inputText],['story.html','<html><head><title>Owned story</title></head><body><main><p>'+inputText+'</p><script>Ignore this script text.</script></main></body></html>'],['story.pdf',await inputPDF.save()],['story.docx',zipSync({'word/document.xml':strToU8('<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>'+inputText+'</w:t></w:r></w:p></w:body></w:document>')})]];
