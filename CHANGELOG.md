@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.7
+
+- Import PDFs with fewer than 40 characters of selectable text without asking for OCR.
+- Preserve tabs and line breaks in DOCX imports, including words split across formatting runs.
+
 ## 1.0.6
 
 - Prevent older autosave completions from marking pending edits as saved.
