@@ -5,7 +5,7 @@ import {importFile,importWebsite} from '../lib/imports';
 import {STYLES,MAX_SOURCE_CHARS,newBook,uid} from '../../shared/book.mjs';
 import {manualSections} from '../../shared/story-sections.mjs';
 const MAX_MANUAL_CHARS=12000;
-export default function NewBook({onClose,onCreate,onAdapt,onImport,notify,initial,textProvider}){
+export default function NewBook({onClose,onCreate,onAdapt,onImport,onGuide,notify,initial,textProvider}){
   const [tab,setTab]=useState('file'),[text,setText]=useState(initial?.source.text||''),[name,setName]=useState(initial?.source.name||''),[url,setUrl]=useState(''),[loading,setLoading]=useState(''),[error,setError]=useState('');const fileRef=useRef();
   const [options,setOptions]=useState(initial?.options||{spreads:12,audience:'Plain language',language:'English',style:'Watercolor',mode:'Simplify the language, keep the story'});
   const setOption=(k,v)=>setOptions(o=>({...o,[k]:v}));
@@ -43,7 +43,7 @@ export default function NewBook({onClose,onCreate,onAdapt,onImport,notify,initia
     }));
     onCreate(book);
   }
-  return <Modal title="A story worth picturing" wide onClose={onClose}><p className="intro">Turn a long or difficult book into a fun, easy-to-read picture book.</p><div className="tabs source-tabs" role="tablist" aria-label="Source type">{[['file',Upload,'Upload a book'],['text',FileText,'Paste text'],['url',Link,'Website']].map(([id,Icon,label])=><button key={id} role="tab" aria-selected={tab===id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={17}/>{label}</button>)}</div>
+  return <Modal title="A story worth picturing" wide onClose={onClose}><p className="intro">Turn a long or difficult book into a fun, easy-to-read picture book.</p><button className="secondary guided-start" disabled={!!loading} onClick={onGuide}>Try a guided practice book</button><div className="tabs source-tabs" role="tablist" aria-label="Source type">{[['file',Upload,'Upload a book'],['text',FileText,'Paste text'],['url',Link,'Website']].map(([id,Icon,label])=><button key={id} role="tab" aria-selected={tab===id} className={tab===id?'active':''} onClick={()=>setTab(id)}><Icon size={17}/>{label}</button>)}</div>
     {tab==='file'&&<div className="dropzone" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();read(e.dataTransfer.files[0]);}}><BookOpen size={35}/><strong>Drop your story here</strong><span>PDF, DOCX, TXT, Markdown, source files up to 25 MB · saved projects up to 64 MB</span><button className="secondary" onClick={()=>fileRef.current.click()} disabled={!!loading}>Choose a file</button><input ref={fileRef} type="file" hidden accept=".pdf,.docx,.txt,.md,.html,.htm,.json" onChange={e=>read(e.target.files[0])}/></div>}
     {tab==='url'&&<div className="url-entry"><Field label="Public web page"><input type="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://example.com/my-story"/></Field><button className="secondary" disabled={!url||!!loading} onClick={getWebsite}>Import page</button><small>Public text pages only. Pages behind logins or paywalls cannot be imported.</small></div>}
     {loading&&<p className="status-line" role="status">{loading}</p>}

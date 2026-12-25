@@ -39,3 +39,5 @@
   .app:has(.toast,.download-ready) .canvas-scroll{container-type:size}
   .app:has(.toast,.download-ready) .canvas-area:not(.actual-size) .book-spread{max-width:142cqh}
 }
+
+.guided-start{margin-bottom:18px}.guide-banner{display:flex; flex-wrap:wrap; gap:10px;align-items:center;padding:12px 18px;border-block:1px solid var(--rule);background:#fffdf5;font:14px/1.45 system-ui,sans-serif}.guide-banner div{flex:1;min-width:min(100%,220px)}.guide-banner p{margin:3px 0;color:var(--muted)}.guide-banner button{min-height:40px}.app:has(.guide-banner)>.workspace>.inspector{margin-top:0}@media(min-width:761px){.app:has(.guide-banner){height:100dvh;display:flex;flex-direction:column}.app:has(.guide-banner)>.workspace{height:auto;min-height:0;flex:1}.guide-banner{flex-shrink:0}}

@@ -208,5 +208,22 @@ try{
  const native=await page.evaluate(()=>['registerTool','getTools','executeTool'].every(k=>typeof document.modelContext?.[k]==='function'&&Function.prototype.toString.call(document.modelContext[k]).includes('[native code]')));
  if(native&&[154,155].includes(Number(browser.version().split('.')[0]))){await page.waitForFunction(async()=>(await document.modelContext.getTools()).length===2);const navigationHints=await page.evaluate(async()=>(await document.modelContext.getTools()).find(t=>t.name==='show_picture_book_spread').annotations);check('Native navigation marks its returned title as untrusted and changes the editor',navigationHints?.readOnlyHint===false&&navigationHints?.untrustedContentHint===true);const read=await page.evaluate(async()=>{const t=(await document.modelContext.getTools()).find(t=>t.name==='read_picture_book');return document.modelContext.executeTool(t,{});});check('Native browser tool reads the actual open four-spread book without private source',read.includes(fixture.title)&&!read.includes(fixture.source.text)&&JSON.parse(read).spreads.every(p=>p.hasSourceNote&&!Object.hasOwn(p,'sourceNote')));await page.evaluate(async()=>{const t=(await document.modelContext.getTools()).find(t=>t.name==='show_picture_book_spread');return document.modelContext.executeTool(t,{spread:3});});check('Native browser tool navigates the visible spread',await page.locator('.page-navigation span').innerText()==='5 – 6 of 8');const invalid=await page.evaluate(async()=>{const t=(await document.modelContext.getTools()).find(t=>t.name==='show_picture_book_spread');try{await document.modelContext.executeTool(t,{spread:99});return false;}catch{return true;}});check('Invalid native navigation rejects without changing the visible spread',invalid&&await page.locator('.page-navigation span').innerText()==='5 – 6 of 8');await page.reload();await page.waitForFunction(async()=>(await document.modelContext.getTools()).length===2);check('Reload registers two native tools without duplicates');}else report.native='Not available in this CI browser; native run is separately recorded on Chrome 155.';
  for(const width of [1440,1024,800,500]){await page.setViewportSize({width,height:1000});check(`Editor stays within viewport ${width}`,await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:path.join(out,`editor-${width}.png`),fullPage:true});}
+ await page.setViewportSize({width:1440,height:1000});
+ const previousPractice=await project();
+ await page.getByRole('button',{name:'New book',exact:true}).click();
+ await page.getByRole('button',{name:'Try a guided practice book'}).click();
+ const guide=page.getByRole('complementary',{name:'Guided practice book'});
+ await guide.waitFor();
+ check('Guided practice opens a separate fictional book',await page.locator('.document-title').innerText()==='The tiny garden');
+ await page.getByRole('textbox',{name:'Page title',exact:true}).fill('Practice edit');
+ await page.getByRole('button',{name:'Review and export'}).click();
+ const practiceResponse=page.waitForResponse(r=>r.url().endsWith('/api/export'));
+ await page.getByRole('button',{name:/^Save editable project/}).click();
+ const savedPractice=await(await practiceResponse).json();
+ const exportedPractice=JSON.parse(await readFile(savedPractice.path,'utf8'));
+ check('Guided export contains actual editor changes',exportedPractice.id!==previousPractice.id&&exportedPractice.pages[0].title==='Practice edit');
+ check('Guided practice keeps the previous book', (await stored()).some(b=>b?.id===previousPractice.id));
+ await page.getByRole('button',{name:'Close guide'}).click();
+ check('Guide closes without changing the book',!await guide.isVisible()&&await page.locator('.document-title').innerText()==='The tiny garden');
  check('No page execution errors',report.pageErrors.length===0);check('Manual editor and tests make no model/provider network calls',report.unexpectedNetwork.length===0);report.outcome='passed';report.providerCalls=providerCalls;report.providerCancelled=providerCancelled;
 }catch(error){report.outcome='failed';report.failure=error.stack;await page.screenshot({path:path.join(out,'failure.png'),fullPage:true}).catch(()=>{});process.exitCode=1;}finally{await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));await context.close();await browser.close();await new Promise(resolve=>server.close(resolve));console.log(JSON.stringify({outcome:report.outcome,checks:report.checks.length,failure:report.failure}));}
