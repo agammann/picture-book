@@ -55,6 +55,15 @@ try{
  check('Copy shortcut shows both books',await entries.count()===2);
  await entries.filter({hasText:'Copy of'}).click();
  check('Reopening the active copy keeps recent edits',await titleField.inputValue()==='Quick edit');
+ await page.setViewportSize({width:390,height:844});
+ await titleField.fill('Phone edit');
+ const undo=page.getByRole('button',{name:'Undo',exact:true});
+ await undo.click();
+ check('A phone user can undo an edit',await titleField.inputValue()==='Quick edit');
+ await page.getByRole('button',{name:'Redo',exact:true}).click();
+ check('A phone user can redo an edit',await titleField.inputValue()==='Phone edit');
+ await undo.click();
+ await page.setViewportSize({width:1440,height:1000});
  await titleField.fill(sample.pages[0].title);
  const copy=await project();
  const download=page.getByRole('complementary',{name:'Download ready'});
