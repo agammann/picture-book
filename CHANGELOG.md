@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+
+- Create and export a practice book. Undo and Redo stay visible on small phones.
+
 ## 1.0.7
 
 - Import PDFs with fewer than 40 characters of selectable text without asking for OCR.
